@@ -18,6 +18,14 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Secrets
+*.json
+!app.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!eas.json
+
 # Metro
 .metro-health-check*
 

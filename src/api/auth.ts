@@ -24,6 +24,11 @@ const authClient = axios.create({
 const getCsrfToken = async (): Promise<string> => {
   try {
     console.log('Fetching CSRF token...');
+    
+    // Clear old cookies before getting new CSRF token
+    authCookies = '';
+    await AsyncStorage.removeItem('auth-cookies');
+    
     const response = await authClient.get('/csrf');
     console.log('CSRF response:', response.data);
     
@@ -31,11 +36,29 @@ const getCsrfToken = async (): Promise<string> => {
     const setCookieHeader = response.headers['set-cookie'];
     if (setCookieHeader) {
       console.log('Got set-cookie header:', setCookieHeader);
-      if (Array.isArray(setCookieHeader)) {
-        authCookies = setCookieHeader.map(c => c.split(';')[0]).join('; ');
-      } else {
-        authCookies = setCookieHeader.split(';')[0];
-      }
+      
+      // Parse cookies - handle both array and comma-separated string formats
+      const parseCookies = (cookies: string | string[]): string => {
+        const cookieList: string[] = [];
+        const items = Array.isArray(cookies) ? cookies : [cookies];
+        
+        for (const item of items) {
+          // Split by ", " followed by a cookie name (handles __Host-, __Secure- prefixes)
+          // Use a more robust regex that matches cookie names with prefixes
+          const parts = item.split(/,\s*(?=(?:__Host-|__Secure-)?[a-zA-Z][\w.-]*=)/);
+          for (const part of parts) {
+            // Extract just the cookie name=value part (before first ;)
+            const cookieValue = part.split(';')[0].trim();
+            if (cookieValue && cookieValue.includes('=')) {
+              cookieList.push(cookieValue);
+            }
+          }
+        }
+        return cookieList.join('; ');
+      };
+      
+      authCookies = parseCookies(setCookieHeader);
+      console.log('Parsed cookies:', authCookies);
       await AsyncStorage.setItem('auth-cookies', authCookies);
     }
     
@@ -57,6 +80,7 @@ authClient.interceptors.request.use(
       }
       if (authCookies && config.headers) {
         config.headers.Cookie = authCookies;
+        console.log('Sending request with cookies:', authCookies);
       }
     } catch (error) {
       console.error('Error setting cookies:', error);
@@ -105,6 +129,7 @@ export const authApi = {
     formData.append('email', data.email);
     formData.append('password', data.password);
     formData.append('json', 'true');
+    formData.append('callbackUrl', 'https://www.simpleinvoice.at');
     
     console.log('Sending login request for:', data.email);
     

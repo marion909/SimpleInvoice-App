@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
-import { Text, Button, TextInput, SegmentedButtons, Card, IconButton, Portal, Modal, List } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, Alert, Modal as RNModal, SafeAreaView } from 'react-native';
+import { Text, Button, TextInput, SegmentedButtons, Card, IconButton, List } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -391,15 +391,23 @@ export default function CreateOrderScreen() {
         </Button>
       </ScrollView>
 
-      <Portal>
-        <Modal
-          visible={showClientPicker}
-          onDismiss={() => setShowClientPicker(false)}
-          contentContainerStyle={styles.modal}
-        >
-          <Text variant="titleLarge" style={styles.modalTitle}>
-            {t('orders.selectClient')}
-          </Text>
+      <RNModal
+        visible={showClientPicker}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowClientPicker(false)}
+      >
+        <SafeAreaView style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text variant="titleLarge" style={styles.modalTitle}>
+              {t('orders.selectClient')}
+            </Text>
+            <IconButton
+              icon="close"
+              size={24}
+              onPress={() => setShowClientPicker(false)}
+            />
+          </View>
           <ScrollView style={styles.modalList}>
             {clients.map((client) => (
               <List.Item
@@ -414,16 +422,26 @@ export default function CreateOrderScreen() {
               />
             ))}
           </ScrollView>
-        </Modal>
+        </SafeAreaView>
+      </RNModal>
 
-        <Modal
-          visible={showArticlePicker}
-          onDismiss={() => setShowArticlePicker(false)}
-          contentContainerStyle={styles.modal}
-        >
-          <Text variant="titleLarge" style={styles.modalTitle}>
-            {t('orders.selectArticle')}
-          </Text>
+      <RNModal
+        visible={showArticlePicker}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowArticlePicker(false)}
+      >
+        <SafeAreaView style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text variant="titleLarge" style={styles.modalTitle}>
+              {t('orders.selectArticle')}
+            </Text>
+            <IconButton
+              icon="close"
+              size={24}
+              onPress={() => setShowArticlePicker(false)}
+            />
+          </View>
           <ScrollView style={styles.modalList}>
             {articles.map((article) => (
               <List.Item
@@ -438,8 +456,8 @@ export default function CreateOrderScreen() {
               />
             ))}
           </ScrollView>
-        </Modal>
-      </Portal>
+        </SafeAreaView>
+      </RNModal>
     </View>
   );
 }
@@ -536,17 +554,23 @@ const styles = StyleSheet.create({
     marginBottom: 32,
     borderRadius: 8,
   },
-  modal: {
+  modalContainer: {
+    flex: 1,
     backgroundColor: '#FFFFFF',
-    margin: 20,
-    borderRadius: 12,
-    maxHeight: '80%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5EA',
   },
   modalTitle: {
-    padding: 16,
     fontWeight: '600',
   },
   modalList: {
-    maxHeight: 400,
+    flex: 1,
   },
 });

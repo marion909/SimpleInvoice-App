@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
-import { Text, Button, TextInput, SegmentedButtons, Card, IconButton, Portal, Modal, List } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, Alert, Modal as RNModal, TouchableOpacity, SafeAreaView } from 'react-native';
+import { Text, Button, TextInput, SegmentedButtons, Card, IconButton, List } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -401,15 +401,23 @@ export default function CreateInvoiceScreen() {
         </View>
       </ScrollView>
 
-      <Portal>
-        <Modal
-          visible={showClientPicker}
-          onDismiss={() => setShowClientPicker(false)}
-          contentContainerStyle={styles.modal}
-        >
-          <Text variant="titleLarge" style={styles.modalTitle}>
-            {t('clients.title')} auswählen
-          </Text>
+      <RNModal
+        visible={showClientPicker}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowClientPicker(false)}
+      >
+        <SafeAreaView style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text variant="titleLarge" style={styles.modalTitle}>
+              {t('clients.title')} auswählen
+            </Text>
+            <IconButton
+              icon="close"
+              size={24}
+              onPress={() => setShowClientPicker(false)}
+            />
+          </View>
           <ScrollView style={styles.modalScroll}>
             {clients.map((client) => (
               <List.Item
@@ -424,19 +432,26 @@ export default function CreateInvoiceScreen() {
               />
             ))}
           </ScrollView>
-          <Button onPress={() => setShowClientPicker(false)}>
-            {t('common.close')}
-          </Button>
-        </Modal>
+        </SafeAreaView>
+      </RNModal>
 
-        <Modal
-          visible={showArticlePicker}
-          onDismiss={() => setShowArticlePicker(false)}
-          contentContainerStyle={styles.modal}
-        >
-          <Text variant="titleLarge" style={styles.modalTitle}>
-            {t('articles.title')} auswählen
-          </Text>
+      <RNModal
+        visible={showArticlePicker}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowArticlePicker(false)}
+      >
+        <SafeAreaView style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text variant="titleLarge" style={styles.modalTitle}>
+              {t('articles.title')} auswählen
+            </Text>
+            <IconButton
+              icon="close"
+              size={24}
+              onPress={() => setShowArticlePicker(false)}
+            />
+          </View>
           <ScrollView style={styles.modalScroll}>
             {articles.map((article) => (
               <List.Item
@@ -448,11 +463,8 @@ export default function CreateInvoiceScreen() {
               />
             ))}
           </ScrollView>
-          <Button onPress={() => setShowArticlePicker(false)}>
-            {t('common.close')}
-          </Button>
-        </Modal>
-      </Portal>
+        </SafeAreaView>
+      </RNModal>
     </View>
   );
 }
@@ -559,18 +571,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
   },
-  modal: {
+  modalContainer: {
+    flex: 1,
     backgroundColor: '#FFFFFF',
-    margin: 20,
-    padding: 20,
-    borderRadius: 12,
-    maxHeight: '80%',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5EA',
   },
   modalTitle: {
-    marginBottom: 16,
     fontWeight: '600',
   },
   modalScroll: {
-    maxHeight: 400,
+    flex: 1,
   },
 });

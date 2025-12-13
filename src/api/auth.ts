@@ -228,10 +228,21 @@ export const authApi = {
     }
   },
 
-  // Helper for demo mode - mark as logged in
-  async setDemoLoggedIn(): Promise<void> {
-    if (DEMO_MODE) {
-      await AsyncStorage.setItem('demo-logged-in', 'true');
-    }
+  // Get account deletion status
+  async getAccountDeletionStatus(): Promise<{ isScheduledForDeletion: boolean; scheduledForDeletionAt: string | null }> {
+    const response = await apiClient.get('/account');
+    return response.data.data;
+  },
+
+  // Schedule account for deletion (30 days)
+  async scheduleAccountDeletion(password: string): Promise<{ message: string; scheduledForDeletionAt: string }> {
+    const response = await apiClient.delete('/account', { data: { password } });
+    return response.data.data;
+  },
+
+  // Cancel scheduled account deletion
+  async cancelAccountDeletion(): Promise<{ message: string }> {
+    const response = await apiClient.patch('/account', { action: 'cancel' });
+    return response.data.data;
   },
 };

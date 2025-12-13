@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
-import { Text, Button, Surface, Divider, List, Card, Portal, Modal } from 'react-native-paper';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { Text, Button, Surface, Divider, List, Card, Portal, Modal, TextInput } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../src/i18n';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { authApi } from '../../src/api/auth';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -13,6 +14,33 @@ export default function SettingsScreen() {
   const router = useRouter();
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [currentLanguage, setCurrentLanguage] = useState(i18n.language);
+  
+  // Account deletion state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deletionStatus, setDeletionStatus] = useState<{
+    isScheduledForDeletion: boolean;
+    scheduledForDeletionAt: string | null;
+  } | null>(null);
+  const [loadingStatus, setLoadingStatus] = useState(true);
+
+  // Load deletion status on mount
+  useEffect(() => {
+    loadDeletionStatus();
+  }, []);
+
+  const loadDeletionStatus = async () => {
+    try {
+      setLoadingStatus(true);
+      const status = await authApi.getAccountDeletionStatus();
+      setDeletionStatus(status);
+    } catch (error) {
+      console.error('Error loading deletion status:', error);
+    } finally {
+      setLoadingStatus(false);
+    }
+  };
 
   const changeLanguage = (lang: string) => {
     i18n.changeLanguage(lang);
@@ -45,6 +73,48 @@ export default function SettingsScreen() {
         },
       ]
     );
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!deletePassword) {
+      Alert.alert(t('common.error'), t('settings.enterPasswordToConfirm'));
+      return;
+    }
+
+    try {
+      setIsDeleting(true);
+      await authApi.scheduleAccountDeletion(deletePassword);
+      setShowDeleteModal(false);
+      setDeletePassword('');
+      Alert.alert(t('common.success'), t('settings.deleteAccountSuccess'));
+      await logout();
+      router.replace('/(auth)/login');
+    } catch (error: any) {
+      const message = error.response?.status === 401 
+        ? t('settings.invalidPassword')
+        : t('settings.deleteAccountError');
+      Alert.alert(t('common.error'), message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleCancelDeletion = async () => {
+    try {
+      await authApi.cancelAccountDeletion();
+      Alert.alert(t('common.success'), t('settings.cancelDeletionSuccess'));
+      await loadDeletionStatus();
+    } catch (error) {
+      Alert.alert(t('common.error'), t('settings.deleteAccountError'));
+    }
+  };
+
+  const formatDeletionDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString(currentLanguage, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
   };
 
   const openWebsite = async () => {
@@ -125,6 +195,41 @@ export default function SettingsScreen() {
         >
           {t('auth.logout')}
         </Button>
+
+        {/* Account Deletion Section */}
+        {loadingStatus ? (
+          <ActivityIndicator style={{ marginTop: 16 }} />
+        ) : deletionStatus?.isScheduledForDeletion ? (
+          <Card style={styles.deletionWarningCard}>
+            <Card.Content>
+              <Text variant="titleMedium" style={styles.deletionWarningTitle}>
+                ⚠️ {t('settings.deleteAccountScheduled')}
+              </Text>
+              <Text variant="bodyMedium" style={styles.deletionWarningText}>
+                {t('settings.deleteAccountScheduledDescription')}: {formatDeletionDate(deletionStatus.scheduledForDeletionAt!)}
+              </Text>
+            </Card.Content>
+            <Card.Actions>
+              <Button 
+                mode="contained"
+                onPress={handleCancelDeletion}
+                buttonColor="#007AFF"
+              >
+                {t('settings.cancelDeletion')}
+              </Button>
+            </Card.Actions>
+          </Card>
+        ) : (
+          <Button 
+            mode="text" 
+            onPress={() => setShowDeleteModal(true)}
+            icon="account-remove"
+            textColor="#FF3B30"
+            style={styles.deleteButton}
+          >
+            {t('settings.deleteAccount')}
+          </Button>
+        )}
       </View>
 
       <Portal>
@@ -154,6 +259,53 @@ export default function SettingsScreen() {
           <Button onPress={() => setShowLanguageModal(false)}>
             {t('common.close')}
           </Button>
+        </Modal>
+
+        {/* Delete Account Modal */}
+        <Modal
+          visible={showDeleteModal}
+          onDismiss={() => {
+            setShowDeleteModal(false);
+            setDeletePassword('');
+          }}
+          contentContainerStyle={styles.modal}
+        >
+          <Text variant="titleLarge" style={styles.modalTitle}>
+            {t('settings.deleteAccountTitle')}
+          </Text>
+          <Text variant="bodyMedium" style={styles.deleteConfirmText}>
+            {t('settings.deleteAccountConfirm')}
+          </Text>
+          <TextInput
+            label={t('auth.password')}
+            value={deletePassword}
+            onChangeText={setDeletePassword}
+            secureTextEntry
+            mode="outlined"
+            style={styles.passwordInput}
+            left={<TextInput.Icon icon="lock" />}
+          />
+          <View style={styles.modalButtons}>
+            <Button 
+              onPress={() => {
+                setShowDeleteModal(false);
+                setDeletePassword('');
+              }}
+              style={styles.modalButton}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button 
+              mode="contained"
+              onPress={handleDeleteAccount}
+              buttonColor="#FF3B30"
+              loading={isDeleting}
+              disabled={isDeleting || !deletePassword}
+              style={styles.modalButton}
+            >
+              {t('common.delete')}
+            </Button>
+          </View>
         </Modal>
       </Portal>
     </ScrollView>
@@ -221,6 +373,38 @@ const styles = StyleSheet.create({
   logoutButton: {
     marginTop: 16,
     paddingVertical: 6,
+  },
+  deleteButton: {
+    marginTop: 8,
+  },
+  deletionWarningCard: {
+    marginTop: 16,
+    backgroundColor: '#FFF3CD',
+    borderColor: '#FFCC00',
+    borderWidth: 1,
+  },
+  deletionWarningTitle: {
+    color: '#856404',
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  deletionWarningText: {
+    color: '#856404',
+  },
+  deleteConfirmText: {
+    marginBottom: 16,
+    color: '#666',
+  },
+  passwordInput: {
+    marginBottom: 16,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+  },
+  modalButton: {
+    minWidth: 100,
   },
   modal: {
     backgroundColor: '#FFFFFF',

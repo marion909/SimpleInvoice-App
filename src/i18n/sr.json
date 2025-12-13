@@ -191,7 +191,19 @@
     "stripePublicKey": "Stripe јавни кључ",
     "stripeSecretKey": "Stripe тајни кључ",
     "saveSuccess": "Подешавања сачувана",
-    "saveError": "Грешка при чувању"
+    "saveError": "Грешка при чувању",
+    "deleteAccount": "Обриши налог",
+    "deleteAccountDescription": "Трајно обриши налог и све податке",
+    "deleteAccountTitle": "Обриши налог",
+    "deleteAccountConfirm": "Ваш налог ће бити трајно обрисан за 30 дана. Можете отказати брисање у било ком тренутку пре тога.",
+    "deleteAccountScheduled": "Налог је заказан за брисање",
+    "deleteAccountScheduledDescription": "Биће обрисан",
+    "cancelDeletion": "Откажи брисање",
+    "cancelDeletionSuccess": "Брисање налога отказано",
+    "enterPasswordToConfirm": "Унесите лозинку да потврдите брисање",
+    "deleteAccountSuccess": "Налог је заказан за брисање",
+    "deleteAccountError": "Грешка при брисању налога",
+    "invalidPassword": "Погрешна лозинка"
   },
   "subscription": {
     "title": "Претплата",

@@ -191,7 +191,19 @@
     "stripePublicKey": "Stripe Public Key",
     "stripeSecretKey": "Stripe Secret Key",
     "saveSuccess": "Einstellungen gespeichert",
-    "saveError": "Fehler beim Speichern"
+    "saveError": "Fehler beim Speichern",
+    "deleteAccount": "Konto löschen",
+    "deleteAccountDescription": "Konto und alle Daten dauerhaft löschen",
+    "deleteAccountTitle": "Konto löschen",
+    "deleteAccountConfirm": "Ihr Konto wird in 30 Tagen dauerhaft gelöscht. Sie können die Löschung jederzeit vorher abbrechen.",
+    "deleteAccountScheduled": "Konto zur Löschung vorgemerkt",
+    "deleteAccountScheduledDescription": "Wird gelöscht am",
+    "cancelDeletion": "Löschung abbrechen",
+    "cancelDeletionSuccess": "Kontolöschung abgebrochen",
+    "enterPasswordToConfirm": "Geben Sie Ihr Passwort ein, um die Löschung zu bestätigen",
+    "deleteAccountSuccess": "Konto zur Löschung vorgemerkt",
+    "deleteAccountError": "Fehler beim Löschen des Kontos",
+    "invalidPassword": "Falsches Passwort"
   },
   "subscription": {
     "title": "Abonnement",

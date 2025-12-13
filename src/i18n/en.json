@@ -191,7 +191,19 @@
     "stripePublicKey": "Stripe Public Key",
     "stripeSecretKey": "Stripe Secret Key",
     "saveSuccess": "Settings saved",
-    "saveError": "Error saving settings"
+    "saveError": "Error saving settings",
+    "deleteAccount": "Delete Account",
+    "deleteAccountDescription": "Permanently delete account and all data",
+    "deleteAccountTitle": "Delete Account",
+    "deleteAccountConfirm": "Your account will be permanently deleted in 30 days. You can cancel the deletion at any time before that.",
+    "deleteAccountScheduled": "Account scheduled for deletion",
+    "deleteAccountScheduledDescription": "Will be deleted on",
+    "cancelDeletion": "Cancel Deletion",
+    "cancelDeletionSuccess": "Account deletion cancelled",
+    "enterPasswordToConfirm": "Enter your password to confirm deletion",
+    "deleteAccountSuccess": "Account scheduled for deletion",
+    "deleteAccountError": "Error deleting account",
+    "invalidPassword": "Invalid password"
   },
   "subscription": {
     "title": "Subscription",
